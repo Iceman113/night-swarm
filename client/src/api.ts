@@ -45,7 +45,12 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   }
 
   if (res.status === 204) return undefined as T;
-  const data = await res.json().catch(() => ({}));
+  const isJson = (res.headers.get('content-type') ?? '').includes('application/json');
+  const data = isJson ? await res.json().catch(() => ({})) : {};
+  if (!res.ok && !isJson && res.status >= 500) {
+    // Not our API's JSON error: in development this is the Vite proxy failing to reach the API.
+    throw new ApiError(res.status, 'Cannot reach the game server. Is the API running? Check the [server] lines in the terminal.');
+  }
   if (!res.ok) {
     throw new ApiError(res.status, data.error ?? `Request failed (${res.status})`, data.details ?? []);
   }

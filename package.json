@@ -9,7 +9,7 @@
     "client"
   ],
   "scripts": {
-    "dev": "concurrently -n server,client -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev": "concurrently --kill-others-on-fail -n server,client -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client",
     "start": "npm run start -w server",
     "test": "npm run test -w shared && npm run test -w server && npm run test -w client",
@@ -21,6 +21,6 @@
     "vitest": "^2.1.8"
   },
   "engines": {
-    "node": ">=20.12"
+    "node": ">=22"
   }
 }

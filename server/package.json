@@ -13,7 +13,7 @@
   "dependencies": {
     "@night-swarm/shared": "1.0.0",
     "bcryptjs": "^2.4.3",
-    "better-sqlite3": "^11.7.0",
+    "better-sqlite3": "^13.1.1",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",
     "tsx": "^4.19.2"

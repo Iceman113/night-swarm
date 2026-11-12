@@ -40,13 +40,15 @@ night-swarm/
 
 ## Setup
 
-Requirements: **Node.js 20.12 or newer** (22 LTS recommended) and npm.
+Requirements: **Node.js 22 or newer** (an LTS version is recommended) and npm.
 
 ```bash
 npm install
 ```
 
-`better-sqlite3` downloads a prebuilt binary for your platform. If that fails on Windows, install the "Desktop development with C++" workload of the Visual Studio Build Tools and run `npm install` again.
+`better-sqlite3` downloads a prebuilt binary for your Node version. If no binary exists for your Node version, the install tries to compile one, which on Windows needs the "Desktop development with C++" workload of the Visual Studio Build Tools.
+
+**Troubleshooting – "Request failed (500)" or "Cannot reach the game server" when registering:** the API did not start. Look for red `[server]` lines in the terminal. `Could not locate the bindings file` means the SQLite binary is missing. Run `npm rebuild better-sqlite3`; if that fails, switch to a Node LTS version and run `npm install` again.
 
 Optional configuration: copy `server/.env.example` to `server/.env` and edit it. Setting `ADMIN_USERNAME` and `ADMIN_PASSWORD` creates or promotes an admin account when the server starts. Without `.env`, the server uses a development JWT secret and has no admin.
 
