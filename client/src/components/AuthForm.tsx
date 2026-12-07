@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { MIN_PASSWORD_LENGTH, USERNAME_PATTERN } from '@night-swarm/shared';
+import { MAX_PASSWORD_BYTES, MIN_PASSWORD_LENGTH, USERNAME_PATTERN, passwordByteLength } from '@night-swarm/shared';
 import { ApiError } from '../api';
 import { useAuth } from '../auth/AuthContext';
 
@@ -16,6 +16,7 @@ export function clientValidationErrors(mode: Mode, username: string, password: s
   const errors: string[] = [];
   if (!USERNAME_PATTERN.test(username)) errors.push('Username must be 3–16 characters: letters, digits or underscore');
   if (password.length < MIN_PASSWORD_LENGTH) errors.push(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
+  else if (passwordByteLength(password) > MAX_PASSWORD_BYTES) errors.push(`Password must be at most ${MAX_PASSWORD_BYTES} bytes`);
   return errors;
 }
 

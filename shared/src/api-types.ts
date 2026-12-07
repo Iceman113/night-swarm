@@ -53,4 +53,14 @@ export interface ApiError {
 /** Username/password rules (AC8), shared so the form and the API agree. */
 export const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,16}$/;
 export const MIN_PASSWORD_LENGTH = 8;
+/**
+ * bcrypt only uses the first 72 bytes of a password, so longer passwords
+ * would silently match any password with the same first 72 bytes.
+ */
+export const MAX_PASSWORD_BYTES = 72;
+
+/** UTF-8 byte length (accented letters such as "á" take 2 bytes). */
+export function passwordByteLength(password: string): number {
+  return new TextEncoder().encode(password).length;
+}
 export const LEADERBOARD_SIZE = 10;

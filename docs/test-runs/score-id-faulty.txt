@@ -1,0 +1,39 @@
+
+ RUN  v2.1.9 night-swarm/server
+
+ ❯ test/edge-cases.test.ts (38 tests | 3 failed) 390ms
+   × AC8 edge cases – admin delete > admin: id "1e2" → 400 10ms
+     → expected 404 to be 400 // Object.is equality
+   × AC8 edge cases – admin delete > admin: id "0x10" → 400 9ms
+     → expected 404 to be 400 // Object.is equality
+   × AC8 edge cases – admin delete > admin: id " 7" → 400 7ms
+     → expected 404 to be 400 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/edge-cases.test.ts > AC8 edge cases – admin delete > admin: id "1e2" → 400
+ FAIL  test/edge-cases.test.ts > AC8 edge cases – admin delete > admin: id "0x10" → 400
+ FAIL  test/edge-cases.test.ts > AC8 edge cases – admin delete > admin: id " 7" → 400
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ test/edge-cases.test.ts:233:24
+    231|       .delete(`/api/scores/${encodeURIComponent(id)}`)
+    232|       .set('Authorization', `Bearer ${admin.token}`);
+    233|     expect(res.status).toBe(400);
+       |                        ^
+    234|   });
+    235| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 35 passed (38)
+   Start at  17:06:08
+   Duration  939ms (transform 156ms, setup 0ms, collect 330ms, tests 390ms, environment 0ms, prepare 56ms)
+

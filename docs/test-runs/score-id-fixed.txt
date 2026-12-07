@@ -1,0 +1,10 @@
+
+ RUN  v2.1.9 night-swarm/server
+
+ ✓ test/edge-cases.test.ts (38 tests) 388ms
+
+ Test Files  1 passed (1)
+      Tests  38 passed (38)
+   Start at  17:06:52
+   Duration  943ms (transform 188ms, setup 0ms, collect 339ms, tests 388ms, environment 0ms, prepare 66ms)
+

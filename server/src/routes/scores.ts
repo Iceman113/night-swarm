@@ -50,8 +50,10 @@ export function scoresRouter(ctx: AppContext): Router {
 
   // AC8: admin removes an invalid entry; players get 403
   router.delete('/scores/:id', requireAuth(ctx), requireAdmin, (req, res) => {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id < 1) {
+    // Only plain decimal digits: Number() would also accept "1e2" (100), "0x10" (16) and " 7" (7).
+    const raw = String(req.params.id);
+    const id = /^[1-9][0-9]*$/.test(raw) ? Number(raw) : NaN;
+    if (!Number.isSafeInteger(id)) {
       res.status(400).json({ error: 'Score id must be a positive integer' });
       return;
     }

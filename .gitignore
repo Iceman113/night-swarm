@@ -4,6 +4,10 @@ server/data/
 *.db
 *.db-shm
 *.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.zip
 .env
 coverage/
 *.log

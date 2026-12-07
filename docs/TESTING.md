@@ -50,7 +50,19 @@ Start the app with `npm run dev` and open http://localhost:5173.
 
 The assessment requires at least one test that **fails on a faulty version and passes on the corrected one**, with both test runs kept.
 
-Fill in this section yourself, with your own defect or a clearly labelled deliberately injected fault. Record:
+### Real defect: score ids such as "1e2" or " 7" were accepted
+
+This defect was in the AI-generated first version and was found by the edge-case tests. It was not injected on purpose.
+
+- **Faulty code:** `server/src/routes/scores.ts` in `DELETE /api/scores/:id` read the id with `Number(req.params.id)`. `Number()` also accepts `"1e2"` (→ 100), `"0x10"` (→ 16) and `" 7"` (→ 7). An admin request for `/api/scores/%207` would therefore have deleted score 7.
+- **Expected behaviour (AC8):** only a plain positive decimal id is valid. Anything else must return 400 and delete nothing.
+- **Failing run:** `cd server && npx vitest run test/edge-cases.test.ts` → 3 failed, 35 passed (`expected 404 to be 400`). Saved in [`test-runs/score-id-faulty.txt`](test-runs/score-id-faulty.txt).
+- **Fix:** the id must match `/^[1-9][0-9]*$/` before it is converted.
+- **Passing run:** 38 passed, saved in [`test-runs/score-id-fixed.txt`](test-runs/score-id-fixed.txt).
+
+### Other candidates (deliberately injected faults)
+
+If you also want to demonstrate a deliberately injected fault, label it clearly as one. Record:
 
 1. **The faulty code:** the commit hash or file and lines.
 2. **The failing test run:** the command and pasted output, saved for example in `docs/test-runs/faulty.txt`.
@@ -65,3 +77,24 @@ Good candidates in this codebase:
 - `server/src/repositories.ts` → `getLeaderboard`: change the `ORDER BY` to `s.score DESC, s.id DESC`, so the newest entry wins ties. The tie-break test fails.
 
 (All three were checked: each makes exactly the named test(s) fail, and the original code passes.)
+
+## Edge cases (`*/edge-cases.test.ts*`)
+
+112 extra tests in `shared/test/edge-cases.test.ts`, `server/test/edge-cases.test.ts` and `client/src/test/edge-cases.test.tsx`. Each `describe` block names the AC it extends.
+
+| AC | Edge cases covered |
+|---|---|
+| AC1 | Oversized input is normalised (no speed hack). Multishot with a single enemy. Pierce kills two enemies in a line, without pierce only one. A projectile never hits the same enemy twice. Gems just inside or just outside the pickup radius. A far-away enemy is moved back to the spawn ring, not counted as a kill. |
+| AC2 | +0 XP. 30 XP → three level-ups in a row. XP gained while paused opens the choice only after resuming. Esc during a level-up neither pauses nor skips the choice. Death and level-up in the same tick → game over. |
+| AC3 | Exactly 3 or exactly 1 eligible upgrade. An upgrade at level 4 is still offered. Heal and Vitality at full HP. A forged offer of a max-level card is refused. |
+| AC4/AC5 | Score 0 in the first second. Smallest valid submission. NaN, Infinity, fractional level, booleans, huge numbers. **Five simulated 90-second runs always produce a score the server accepts.** A `userId` in the body is ignored. A JSON `null` body → 400. A body over 32 kB → 413. |
+| AC6 | Exactly 10 entries. An 11th score that ties 10th place but came later is left out. A three-way tie. The same player can hold several places. Deleting a personal best falls back to the next best, or to `null`. |
+| AC7 | HP exactly at max with Vitality 5, fractional HP, XP one below the threshold, 1799.99 s, kills exactly at the limit: all accepted. One step over each limit is rejected. A real 60-second run's snapshot validates. Restoring the same save twice gives identical runs. Contact does no damage for 3 s after resuming. |
+| AC8 | Accented usernames ("László"), leading or trailing spaces, SQL-looking text. Passwords of exactly 72 bytes are accepted and 73 bytes rejected; accented characters count as 2 bytes. Login: the username is case-insensitive, the password is case-sensitive and a trailing space matters. Expired token, deleted user's token, and a validly signed token that claims "admin" for a player (still 403). Lowercase `bearer`. Deleting the same score twice (204, then 404). Malformed ids. |
+| UI | Time formatting at 0, 59.99, 1799.9 and 1800 s. Key 4 with 3 cards, key 2 with 1 card, letters. HUD at 14/15 XP and with 0.3 HP shown as 1. Victory and instant-death screens. A score outside the top 10. Server unreachable. Leaderboard API error. Admin Cancel sends no DELETE. Client form boundaries. The server's 409 message is shown in the form. |
+
+Three problems found while writing these tests were fixed:
+
+- **Passwords longer than 72 bytes:** bcrypt ignores everything after byte 72, so a *different* password with the same first 72 bytes logged in. Registration now rejects passwords over 72 bytes, and login refuses them before comparing (`MAX_PASSWORD_BYTES` in `shared/src/api-types.ts`).
+- **`Authorization: bearer …` was rejected (401):** scheme names are case-insensitive under RFC 7235, so `server/src/auth.ts` now compares the scheme case-insensitively.
+- **Malformed score ids:** see *Real defect* above.

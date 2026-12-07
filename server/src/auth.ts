@@ -29,7 +29,8 @@ export function requireAuth(ctx: AppContext) {
   return (req: Request, res: Response, next: NextFunction) => {
     const header = req.header('authorization') ?? '';
     const [scheme, token] = header.split(' ');
-    if (scheme !== 'Bearer' || !token) {
+    // The auth scheme name is case-insensitive (RFC 7235), so "bearer" works too.
+    if (scheme?.toLowerCase() !== 'bearer' || !token) {
       res.status(401).json({ error: 'Authentication required' });
       return;
     }

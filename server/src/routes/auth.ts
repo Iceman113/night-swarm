@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import {
+  MAX_PASSWORD_BYTES,
   MIN_PASSWORD_LENGTH,
+  passwordByteLength,
   USERNAME_PATTERN,
   type AuthResponse,
   type MeResponse,
@@ -18,6 +20,8 @@ export function validateCredentials(body: unknown): string[] {
   }
   if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
     errors.push(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
+  } else if (passwordByteLength(password) > MAX_PASSWORD_BYTES) {
+    errors.push(`Password must be at most ${MAX_PASSWORD_BYTES} bytes`);
   }
   return errors;
 }
@@ -50,7 +54,9 @@ export function authRouter(ctx: AppContext): Router {
       return;
     }
     const user = findUserByUsername(ctx.db, username);
-    if (!user || !verifyPassword(password, user.passwordHash)) {
+    // A password longer than bcrypt's 72-byte limit can never be a real password,
+    // and bcrypt would ignore its extra bytes, so reject it instead of comparing.
+    if (!user || passwordByteLength(password) > MAX_PASSWORD_BYTES || !verifyPassword(password, user.passwordHash)) {
       res.status(401).json({ error: 'Invalid username or password' });
       return;
     }
